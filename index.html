@@ -1,282 +1,80 @@
-<!DOCTYPE html><html><head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PaTHos Virtual Platform Documentation</title>
-    <!-- Tailwind CSS with production optimization -->
-    <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                    },
-                }
-            }
-        }
-    </script>
-    <!-- Favicon -->
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2316a34a'%3E%3Cpath d='M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5'/%3E%3C/svg%3E"/>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-</head><body class="bg-gray-50">
-<main class="max-w-4xl mx-auto p-6">
-<div class="flex justify-between items-center border-b border-white/15 pb-4 mb-6">
-<h1 class="text-2xl font-bold">c25-kre8tive-portfolio-build</h1>
-<button onclick="m.style.display='flex';q.focus()" class="px-3 py-1.5 rounded bg-white/10 border border-white/20 text-xs">AI Prompt</button>
-</div><div class="mb-4 p-4 rounded border border-white/10 bg-white/5"><div class="font-bold text-xs mb-2">kre8tive_portfolio_build.sh</div><pre class="text-xs whitespace-pre-wrap opacity-80">#!/data/data/com.termux/files/usr/bin/bash
-# ==========================================================
-# KRE8TIVE.SPACE PORTFOLIO BUILDER (Cloudflare Pages via Git)
-# - GoDaddy domains + GoDaddy sites (cards w/ thumbnails)
-# - GitHub repos (from feed_database.json already in repo)
-# - Vercel projects (via Vercel API)
-# Output: index.html + vercel_projects.json
-# Then: git commit + push (Cloudflare Pages auto-deploys)
-# ==========================================================
-set -euo pipefail
-DOMAIN=&quot;${DOMAIN:-kre8tive.space}&quot;
-ORG=&quot;${ORG:-FacePrintPay}&quot;
-# Your Pages-connected repo is this repo (RepoDepot-Stargate)
-REPO_DIR=&quot;$(pwd)&quot;
-# Pick your Vercel team (default = faceprintpays-projects)
-VERCEL_TEAM_ID=&quot;${VERCEL_TEAM_ID:-team_o5UPga40oCf1HZghhny7eiDN}&quot;
-# Try to read Vercel token from common locations (you can also export VERCEL_TOKEN)
-VERCEL_TOKEN=&quot;${VERCEL_TOKEN}&quot;
-need() { command -v &quot;$1&quot; &gt;/dev/null 2&gt;&amp;1 || { echo &quot;[x] missing: $1&quot;; exit 1; }; }
-need jq
-need git
-need gh
-need curl
-# ---------------------------
-# GoDaddy portfolio lists
-# ---------------------------
-# Domains (apex domains)
-DOMAINS=(
-  &quot;triadhomeservices.xyz&quot;
-  &quot;peanutwiz.com&quot;
-  &quot;yahweh.ltd&quot;
-  &quot;linked2.xyz&quot;
-  &quot;yehweh.ltd&quot;
-  &quot;viddawill.com&quot;
-  &quot;nlp2code.diy&quot;
-  &quot;explorermars.com&quot;
-  &quot;goldenticket2space.com&quot;
-  &quot;cryptoregions.com&quot;
-  &quot;marsfiat.com&quot;
-  &quot;aikre8tive.net&quot;
-  &quot;aikre8tive.info&quot;
-  &quot;aikre8tive.cloud&quot;
-  &quot;aikre8tive.xyz&quot;
-  &quot;aikre8tive.store&quot;
-  &quot;aikre8tive.shop&quot;
-  &quot;pennichain.com&quot;
-  &quot;videocourts.com&quot;
-  &quot;linq2.cloud&quot;
-  &quot;linq2.xyz&quot;
-  &quot;sovereignai.codes&quot;
-  &quot;sovereigngtp.xyz&quot;
-  &quot;sovereigngtp.online&quot;
-  &quot;sovereigngtp.us&quot;
-  &quot;myspac3.online&quot;
-  &quot;airecords.org&quot;
-  &quot;mybuyo.com&quot;
-  &quot;wandermars.com&quot;
-  &quot;hempchoices.co&quot;
-  &quot;thegoldencrypto.com&quot;
-  &quot;betfans.ltd&quot;
-  &quot;kleanteam.xyz&quot;
-  &quot;fedia.online&quot;
-)
-# GoDaddy Websites + Marketing site hostnames (godaddysites.com)
-GODADDY_SITES=(
-  &quot;hydre8.godaddysites.com&quot;
-  &quot;carolinacannabiscorp.godaddysites.com&quot;
-  &quot;carolinammj.godaddysites.com&quot;
-  &quot;potuscoin.godaddysites.com&quot;
-  &quot;skynav-aicom.godaddysites.com&quot;
-  &quot;skytrafficnews.godaddysites.com&quot;
-  &quot;cygelrealestate.godaddysites.com&quot;
-  &quot;cre8tivekoncepts.godaddysites.com&quot;
-  &quot;videocourts.godaddysites.com&quot;
-  &quot;selfiepay.godaddysites.com&quot;
-  &quot;goldenticket2space.godaddysites.com&quot;
-  &quot;cryptoregion.godaddysites.com&quot;
-  &quot;ibetucrypto.godaddysites.com&quot;
-  &quot;airecords.godaddysites.com&quot;
-  &quot;kre8tivekonceptz.godaddysites.com&quot;
-  &quot;eqallity.godaddysites.com&quot;
-  &quot;site-vp5uuy1yd.godaddysites.com&quot;
-  &quot;wwwexploremarscom.godaddysites.com&quot;
-  &quot;bitpayy.godaddysites.com&quot;
-  &quot;cryptokencoin.godaddysites.com&quot;
-  &quot;bitpayy1.godaddysites.com&quot;
-  &quot;bitpayy2.godaddysites.com&quot;
-  &quot;terpz.godaddysites.com&quot;
-  &quot;turbotvlive.godaddysites.com&quot;
-  &quot;videocourtstm.godaddysites.com&quot;
-  &quot;amcshareholdersclassactionlaws.godaddysites.com&quot;
-  &quot;faceprintpaytm.godaddysites.com&quot;
-  &quot;marfiat.godaddysites.com&quot;
-  &quot;legyc.godaddysites.com&quot;
-  &quot;5dolla.godaddysites.com&quot;
-  &quot;hempchoices2.godaddysites.com&quot;
-  &quot;buythadip.godaddysites.com&quot;
-  &quot;bitpayy9.godaddysites.com&quot;
-  &quot;apply4bitcoincredit.godaddysites.com&quot;
-  &quot;investingallium.godaddysites.com&quot;
-  &quot;highjackedpodcast9.godaddysites.com&quot;
-  &quot;highjackedpodcast.godaddysites.com&quot;
-  &quot;aitrade.godaddysites.com&quot;
-  &quot;hempchoices.godaddysites.com&quot;
-  &quot;nccannabiscorp.godaddysites.com&quot;
-  &quot;carolinammj2.godaddysites.com&quot;
-  &quot;buycryptodips.godaddysites.com&quot;
-  &quot;greensborogradingandlandscaspi.godaddysites.com&quot;
-  &quot;mybuyyo.godaddysites.com&quot;
-  &quot;spin2wincrypto.godaddysites.com&quot;
-  &quot;cryptopostions.godaddysites.com&quot;
-  &quot;nftrecordlabelsart.godaddysites.com&quot;
-  &quot;peanutwiz.godaddysites.com&quot;
-  &quot;marsfiat.godaddysites.com&quot;
-  &quot;nftrocketfuel.godaddysites.com&quot;
-  &quot;googlemeus.godaddysites.com&quot;
-  &quot;fedpay.godaddysites.com&quot;
-  &quot;ailabs2.godaddysites.com&quot;
-  &quot;vegasdiscountcoupons.godaddysites.com&quot;
-  &quot;aidevstore.godaddysites.com&quot;
-  &quot;kre8tivecloud.godaddysites.com&quot;
-  &quot;yahwehltd.godaddysites.com&quot;
-  &quot;linq2.godaddysites.com&quot;
-  &quot;sovereigngtp2.godaddysites.com&quot;
-)
-# ---------------------------
-# Vercel token resolution
-# ---------------------------
-if [ -z &quot;${VERCEL_TOKEN}&quot; ]; then
-  # Try: ~/.config/vercel/auth.json (common)
-  if [ -f &quot;$HOME/.config/vercel/auth.json&quot; ]; then
-    VERCEL_TOKEN=&quot;$(jq -r &#x27;.token // empty&#x27; &quot;$HOME/.config/vercel/auth.json&quot; || true)&quot;
-  fi
-fi
-if [ -z &quot;${VERCEL_TOKEN}&quot; ]; then
-  # Try: ~/.vercel/token (some envs)
-  if [ -f &quot;$HOME/.vercel/token&quot; ]; then
-    VERCEL_TOKEN=&quot;$(cat &quot;$HOME/.vercel/token&quot; | tr -d &#x27;\n&#x27; || true)&quot;
-  fi
-fi
-# ---------------------------
-# Build vercel_projects.json (best effort)
-# ---------------------------
-VERCEL_JSON=&quot;vercel_projects.json&quot;
-if [ -n &quot;${VERCEL_TOKEN}&quot; ]; then
-  echo &quot;[i] Fetching Vercel projects for team: $VERCEL_TEAM_ID&quot;
-  curl -sS \
-    -H &quot;Authorization: Bearer ${VERCEL_TOKEN}&quot; \
-    &quot;https://api.vercel.com/v9/projects?teamId=${VERCEL_TEAM_ID}&amp;limit=100&quot; \
-    | jq &#x27;{teamId:&quot;&#x27;&quot;$VERCEL_TEAM_ID&quot;&#x27;&quot;, projects:(.projects // []) | map({name, framework, updatedAt, link, targets, alias, latestDeployments})}&#x27; \
-    &gt; &quot;$VERCEL_JSON&quot; || echo &#x27;{&quot;teamId&quot;:&quot;&quot;,&quot;projects&quot;:[]}&#x27; &gt; &quot;$VERCEL_JSON&quot;
-else
-  echo &quot;[!] No VERCEL</pre></div><div class="mb-4 p-4 rounded border border-white/10 bg-white/5"><div class="font-bold text-xs mb-2">package.json</div><pre class="text-xs whitespace-pre-wrap opacity-80">{
-  &quot;name&quot;: &quot;c25-kre8tive-portfolio-build&quot;,
-  &quot;version&quot;: &quot;1.0.0&quot;,
-  &quot;description&quot;: &quot;C25 Constellation25 module - c25-kre8tive-portfolio-build&quot;,
-  &quot;main&quot;: &quot;index.js&quot;,
-  &quot;scripts&quot;: {
-    &quot;start&quot;: &quot;node index.js 2&gt;/dev/null || bash run.sh&quot;,
-    &quot;test&quot;: &quot;bash tests/test.sh 2&gt;/dev/null || echo &#x27;no tests&#x27;&quot;,
-    &quot;build&quot;: &quot;bash src/build.sh 2&gt;/dev/null || echo &#x27;built&#x27;&quot;
-  },
-  &quot;author&quot;: &quot;Cygel White / FacePrintPay&quot;,
-  &quot;license&quot;: &quot;MIT&quot;,
-  &quot;c25&quot;: {
-    &quot;agent&quot;: &quot;c25-kre8tive-portfolio-build&quot;,
-    &quot;system&quot;: &quot;Constellation25&quot;,
-    &quot;pathos&quot;: &quot;http://localhost:3000&quot;
-  }
-}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>c25-kre8tive-portfolio-build | Constellation-25 &amp; AiMetaverse</title>
+  
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+    <meta http-equiv="refresh" content="0; url=https://docs.github.com/pages" />
+    <link rel="icon" type="image/x-icon" href="https://github.io/favicon.ico" />
+    <link type="text/css" href="https://github.io/css/pages.css" media="all" rel="stylesheet">
 
-# FORENSIC_CANARY: https://webhook.site/cfa5eace-f6dc-43b4-bb8d-4f4727b3c6ff?f=package.json
-</pre></div><div class="mb-4 p-4 rounded border border-white/10 bg-white/5"><div class="font-bold text-xs mb-2">vercel.json</div><pre class="text-xs whitespace-pre-wrap opacity-80">{
-  &quot;version&quot;: 2,
-  &quot;buildCommand&quot;: &quot;&quot;,
-  &quot;outputDirectory&quot;: &quot;.&quot;,
-  &quot;cleanUrls&quot;: true,
-  &quot;trailingSlash&quot;: false
-}
-</pre></div><div class="mb-4 p-4 rounded border border-white/10 bg-white/5"><div class="font-bold text-xs mb-2">.aios/blueprint.md</div><pre class="text-xs whitespace-pre-wrap opacity-80"># AI OS Blueprint for c25-kre8tive-portfolio-build
+    <!-- Begin Jekyll SEO tag v2.8.0 -->
 
-Project:
-- c25-kre8tive-portfolio-build
-- AI OS runtime
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="GitHub Pages" />
+<meta property="og:locale" content="en_US" />
+<meta name="description" content="Websites for you and your projects, hosted directly from your GitHub repository. Just edit, push, and your changes are live." />
+<meta property="og:description" content="Websites for you and your projects, hosted directly from your GitHub repository. Just edit, push, and your changes are live." />
+<link rel="canonical" href="https://pages.github.com/" />
+<meta property="og:url" content="https://pages.github.com/" />
+<meta property="og:site_name" content="GitHub Pages" />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="GitHub Pages" />
+<meta name="twitter:site" content="@github" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebSite","description":"Websites for you and your projects, hosted directly from your GitHub repository. Just edit, push, and your changes are live.","headline":"GitHub Pages","name":"GitHub Pages","url":"https://pages.github.com/"}</script>
+<!-- End Jekyll SEO tag -->
 
-Primary agents:
-1. Security controls
-2. Memory orchestration
-3. Tool routing
-4. Governed execution
+  
+  
+  <style>
+    .c25-topbar { position:sticky; top:0; z-index:999; display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; padding:12px 20px; background:rgba(7,10,20,0.9); backdrop-filter:blur(12px); border-bottom:1px solid rgba(148,163,184,0.18); }
+    .c25-topbar a { color:#e2e8f0; text-decoration:none; font-size:0.85rem; font-weight:600; padding:6px 12px; border-radius:8px; border:1px solid rgba(148,163,184,0.22); }
+    .c25-topbar a.btn-obs { background:#7c3aed; border-color:#7c3aed; color:#fff; }
+    .c25-topbar a.btn-grp { background:#0d9488; border-color:#0d9488; color:#fff; }
+    .c25-wrap { max-width:1080px; margin:0 auto; padding:2.2rem 1.25rem; }
+    .c25-box { background:rgba(15,23,42,0.82); border:1px solid rgba(148,163,184,0.18); border-radius:16px; padding:1.6rem; margin-bottom:1.25rem; }
+    .c25-badge { display:inline-block; padding:4px 12px; border-radius:999px; border:1px solid #38bdf8; color:#38bdf8; font-size:0.78rem; font-weight:600; margin-bottom:0.75rem; }
+    .c25-cols { display:grid; grid-template-columns:repeat(auto-fit,minmax(270px,1fr)); gap:1.1rem; }
+  </style>
+</head>
+<body>
+  <header class="c25-topbar">
+    <div><strong>CONSTELLATION-25</strong> <span style="color:#38bdf8;">// c25-kre8tive-portfolio-build</span></div>
+    <nav style="display:flex;flex-wrap:wrap;gap:8px;">
+      <a href="https://github.io" target="_blank">AiMetaverse Live</a>
+      <a class="btn-obs" href="https://github.ioc25-kre8tive-portfolio-build&repo=FacePrintPay/c25-kre8tive-portfolio-build" target="_blank">Obsidian WebView &nearr;</a>
+      <a class="btn-grp" href="https://github.ioc25-kre8tive-portfolio-build&repo=FacePrintPay/c25-kre8tive-portfolio-build" target="_blank">System Graph &nearr;</a>
+      <a href="canvas.html">AIOS Canvas</a>
+      <a href="sponsorship.html">Sponsorship</a>
+    </nav>
+  </header>
 
-Operational loop:
-Plan -&gt; Reason -&gt; Tool -&gt; Validate -&gt; Repeat
+  <main class="c25-wrap">
+    <section class="c25-box">
+      <div class="c25-badge">LAYER_2_DOMAIN_ENGINES &bull; Apache-2.0</div>
+      
+      <h1 style="margin:0.25rem 0 0.6rem;font-size:2rem;">c25-kre8tive-portfolio-build</h1>
+      <p style="opacity:0.88;font-size:1.05rem;line-height:1.6;">Sovereign AIOS module for FacePrintPay/c25-kre8tive-portfolio-build.</p>
+      <p style="font-size:0.9rem;opacity:0.8;"><strong>Repository:</strong> <code>FacePrintPay/c25-kre8tive-portfolio-build</code> &bull; <strong>Stack:</strong> <code>HTML • JS • Python • SQL</code></p>
+    </section>
 
-Governance:
-- sandbox risky shell actions
-- require human approval for high-risk operations
-- keep memory, logs, and state audited
-- validate every tool invocation
-</pre></div><div class="mb-4 p-4 rounded border border-white/10 bg-white/5"><div class="font-bold text-xs mb-2">.aios/manifest.json</div><pre class="text-xs whitespace-pre-wrap opacity-80">{
-  &quot;project&quot;: &quot;c25-kre8tive-portfolio-build&quot;,
-  &quot;tagline&quot;: &quot;AI OS runtime&quot;,
-  &quot;ai_os&quot;: true,
-  &quot;layers&quot;: {
-    &quot;ui&quot;: [&quot;TypeScript&quot;, &quot;HTML&quot;, &quot;CSS&quot;],
-    &quot;orchestration&quot;: [&quot;Python&quot;, &quot;Agent loops&quot;, &quot;Memory&quot;, &quot;Model routing&quot;],
-    &quot;system_engine&quot;: [&quot;C++&quot;, &quot;Rust&quot;, &quot;Vector DB&quot;, &quot;LLM runtime&quot;],
-    &quot;kernel_core&quot;: [&quot;C&quot;, &quot;Assembly&quot;, &quot;HAL&quot;, &quot;MMU&quot;]
-  },
-  &quot;agents&quot;: [
-    &quot;Security controls&quot;,
-    &quot;Memory orchestration&quot;,
-    &quot;Tool routing&quot;,
-    &quot;Governed execution&quot;
-  ]
-}
-</pre></div><div class="mb-4 p-4 rounded border border-white/10 bg-white/5"><div class="font-bold text-xs mb-2">prompts/aios_core.md</div><pre class="text-xs whitespace-pre-wrap opacity-80"># AI OS Prompt Layer for c25-kre8tive-portfolio-build
-
-Operational directive:
-- Reason before action
-- Validate tool output
-- Maintain human approval for risky operations
-- Prefer modular solutions
-- Preserve memory and context integrity
-- Keep all state changes auditable
-</pre></div><div class="mb-4 p-4 rounded border border-white/10 bg-white/5"><div class="font-bold text-xs mb-2">scripts/aios_bootstrap.sh</div><pre class="text-xs whitespace-pre-wrap opacity-80">#!/usr/bin/env bash
-set -euo pipefail
-
-echo &quot;AI OS bootstrap initiated for c25-kre8tive-portfolio-build&quot;
-echo &quot;Plan -&gt; Reason -&gt; Tool -&gt; Validate -&gt; Repeat&quot;
-</pre></div><div class="mb-4 p-4 rounded border border-white/10 bg-white/5"><div class="font-bold text-xs mb-2">tests/test.sh</div><pre class="text-xs whitespace-pre-wrap opacity-80">#!/data/data/com.termux/files/usr/bin/bash
-echo &quot;🧪 Testing: c25-kre8tive-portfolio-build&quot;
-# Test 1: Module exists
-[ -f &quot;$(dirname $0)/../run.sh&quot; ] || [ -f &quot;$(dirname $0)/../index.js&quot; ] &amp;&amp;     echo &quot;✅ Entry point exists&quot; || echo &quot;❌ No entry point&quot;
-# Test 2: PATHOS connection
-curl -s --max-time 3 http://localhost:3000/api/proxy &gt; /dev/null &amp;&amp;     echo &quot;✅ PATHOS connected&quot; || echo &quot;⚠️  PATHOS offline&quot;
-echo &quot;✅ c25-kre8tive-portfolio-build tests done&quot;
-
-# FORENSIC_CANARY: https://webhook.site/cfa5eace-f6dc-43b4-bb8d-4f4727b3c6ff?f=test.sh
-</pre></div></main>
-<div id="m" class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
-<div class="w-full max-w-xl rounded-xl border border-white/20 bg-slate-950 p-4 flex flex-col gap-3 max-h-[80vh]">
-<div class="flex justify-between items-center border-b border-white/10 pb-2">
-<span class="font-bold text-sm">c25-kre8tive-portfolio-build // AI Prompt</span>
-<button onclick="m.style.display='none'" class="text-xs px-2 py-1 border border-white/20 rounded">X</button>
-</div>
-<div id="log" class="overflow-y-auto text-xs space-y-2 min-h-[150px] opacity-90"><div>Prompt ready. Search codebase or ask about functions:</div></div>
-<div class="flex gap-2">
-<input id="q" autofocus onkeydown="if(event.key==='Enter')ask()" placeholder="Ask c25-kre8tive-portfolio-build..." class="flex-1 bg-black border border-white/20 rounded px-3 py-2 text-sm">
-<button onclick="ask()" class="bg-white text-black font-bold px-4 py-2 rounded text-sm">Send</button>
-</div></div></div>
-<script id="db" type="application/json">[{"path": "kre8tive_portfolio_build.sh", "content": "#!/data/data/com.termux/files/usr/bin/bash\n# ==========================================================\n# KRE8TIVE.SPACE PORTFOLIO BUILDER (Cloudflare Pages via Git)\n# - GoDaddy domains + GoDaddy sites (cards w/ thumbnails)\n# - GitHub repos (from feed_database.json already in repo)\n# - Vercel projects (via Vercel API)\n# Output: index.html + vercel_projects.json\n# Then: git commit + push (Cloudflare Pages auto-deploys)\n# ==========================================================\nset -euo pipefail\nDOMAIN=\"${DOMAIN:-kre8tive.space}\"\nORG=\"${ORG:-FacePrintPay}\"\n# Your Pages-connected repo is this repo (RepoDepot-Stargate)\nREPO_DIR=\"$(pwd)\"\n# Pick your Vercel team (default = faceprintpays-projects)\nVERCEL_TEAM_ID=\"${VERCEL_TEAM_ID:-team_o5UPga40oCf1HZghhny7eiDN}\"\n# Try to read Vercel token from common locations (you can also export VERCEL_TOKEN)\nVERCEL_TOKEN=\"${VERCEL_TOKEN}\"\nneed() { command -v \"$1\" >/dev/null 2>&1 || { echo \"[x] missing: $1\"; exit 1; }; }\nneed jq\nneed git\nneed gh\nneed curl\n# ---------------------------\n# GoDaddy portfolio lists\n# ---------------------------\n# Domains (apex domains)\nDOMAINS=(\n  \"triadhomeservices.xyz\"\n  \"peanutwiz.com\"\n  \"yahweh.ltd\"\n  \"linked2.xyz\"\n  \"yehweh.ltd\"\n  \"viddawill.com\"\n  \"nlp2code.diy\"\n  \"explorermars.com\"\n  \"goldenticket2space.com\"\n  \"cryptoregions.com\"\n  \"marsfiat.com\"\n  \"aikre8tive.net\"\n  \"aikre8tive.info\"\n  \"aikre8tive.cloud\"\n  \"aikre8tive.xyz\"\n  \"aikre8tive.store\"\n  \"aikre8tive.shop\"\n  \"pennichain.com\"\n  \"videocourts.com\"\n  \"linq2.cloud\"\n  \"linq2.xyz\"\n  \"sovereignai.codes\"\n  \"sovereigngtp.xyz\"\n  \"sovereigngtp.online\"\n  \"sovereigngtp.us\"\n  \"myspac3.online\"\n  \"airecords.org\"\n  \"mybuyo.com\"\n  \"wandermars.com\"\n  \"hempchoices.co\"\n  \"thegoldencrypto.com\"\n  \"betfans.ltd\"\n  \"kleanteam.xyz\"\n  \"fedia.online\"\n)\n# GoDaddy Websites + Marketing site hostnames (godaddysites.com)\nGODADDY_SITES=(\n  \"hydre8.godaddysites.com\"\n  \"carolinacannabiscorp.godaddysites.com\"\n  \"carolinammj.godaddysites.com\"\n  \"potuscoin.godaddysites.com\"\n  \"skynav-aicom.godaddysites.com\"\n  \"skytrafficnews.godaddysites.com\"\n  \"cygelrealestate.godaddysites.com\"\n  \"cre8tivekoncepts.godaddysites.com\"\n  \"videocourts.godaddysites.com\"\n  \"selfiepay.godaddysites.com\"\n  \"goldenticket2space.godaddysites.com\"\n  \"cryptoregion.godaddysites.com\"\n  \"ibetucrypto.godaddysites.com\"\n  \"airecords.godaddysites.com\"\n  \"kre8tivekonceptz.godaddysites.com\"\n  \"eqallity.godaddysites.com\"\n  \"site-vp5uuy1yd.godaddysites.com\"\n  \"wwwexploremarscom.godaddysites.com\"\n  \"bitpayy.godaddysites.com\"\n  \"cryptokencoin.godaddysites.com\"\n  \"bitpayy1.godaddysites.com\"\n  \"bitpayy2.godaddysites.com\"\n  \"terpz.godaddysites.com\"\n  \"turbotvlive.godaddysites.com\"\n  \"videocourtstm.godaddysites.com\"\n  \"amcshareholdersclassactionlaws.godaddysites.com\"\n  \"faceprintpaytm.godaddysites.com\"\n  \"marfiat.godaddysites.com\"\n  \"legyc.godaddysites.com\"\n  \"5dolla.godaddysites.com\"\n  \"hempchoices2.godaddysites.com\"\n  \"buythadip.godaddysites.com\"\n  \"bitpayy9.godaddysites.com\"\n  \"apply4bitcoincredit.godaddysites.com\"\n  \"investingallium.godaddysites.com\"\n  \"highjackedpodcast9.godaddysites.com\"\n  \"highjackedpodcast.godaddysites.com\"\n  \"aitrade.godaddysites.com\"\n  \"hempchoices.godaddysites.com\"\n  \"nccannabiscorp.godaddysites.com\"\n  \"carolinammj2.godaddysites.com\"\n  \"buycryptodips.godaddysites.com\"\n  \"greensborogradingandlandscaspi.godaddysites.com\"\n  \"mybuyyo.godaddysites.com\"\n  \"spin2wincrypto.godaddysites.com\"\n  \"cryptopostions.godaddysites.com\"\n  \"nftrecordlabelsart.godaddysites.com\"\n  \"peanutwiz.godaddysites.com\"\n  \"marsfiat.godaddysites.com\"\n  \"nftrocketfuel.godaddysites.com\"\n  \"googlemeus.godaddysites.com\"\n  \"fedpay.godaddysites.com\"\n  \"ailabs2.godaddysites.com\"\n  \"vegasdiscountcoupons.godaddysites.com\"\n  \"aidevstore.godaddysites.com\"\n  \"kre8tivecloud.godaddysites.com\"\n  \"yahwehltd.godaddysites.com\"\n  \"linq2.godaddysites.com\"\n  \"sovereigngtp2.godaddysites.com\"\n)\n# ---------------------------\n# Vercel token resolution\n# ---------------------------\nif [ -z \"${VERCEL_TOKEN}\" ]; then\n  # Try: ~/.config/vercel/auth.json (common)\n  if [ -f \"$HOME/.config/vercel/auth.json\" ]; then\n    VERCEL_TOKEN=\"$(jq -r '.token // empty' \"$HOME/.config/vercel/auth.json\" || true)\"\n  fi\nfi\nif [ -z \"${VERCEL_TOKEN}\" ]; then\n  # Try: ~/.vercel/token (some envs)\n  if [ -f \"$HOME/.vercel/token\" ]; then\n    VERCEL_TOKEN=\"$(cat \"$HOME/.vercel/token\" | tr -d '\\n' || true)\"\n  fi\nfi\n# ---------------------------\n# Build vercel_projects.json (best effort)\n# ---------------------------\nVERCEL_JSON=\"vercel_projects.json\"\nif [ -n \"${VERCEL_TOKEN}\" ]; then\n  echo \"[i] Fetching Vercel projects for team: $VERCEL_TEAM_ID\"\n  curl -sS \\\n    -H \"Authorization: Bearer ${VERCEL_TOKEN}\" \\\n    \"https://api.vercel.com/v9/projects?teamId=${VERCEL_TEAM_ID}&limit=100\" \\\n    | jq '{teamId:\"'\"$VERCEL_TEAM_ID\"'\", projects:(.projects // []) | map({name, framework, updatedAt, link, targets, alias, latestDeployments})}' \\\n    > \"$VERCEL_JSON\" || echo '{\"teamId\":\"\",\"projects\":[]}' > \"$VERCEL_JSON\"\nelse\n  echo \"[!] No VERCEL"}, {"path": "package.json", "content": "{\n  \"name\": \"c25-kre8tive-portfolio-build\",\n  \"version\": \"1.0.0\",\n  \"description\": \"C25 Constellation25 module - c25-kre8tive-portfolio-build\",\n  \"main\": \"index.js\",\n  \"scripts\": {\n    \"start\": \"node index.js 2>/dev/null || bash run.sh\",\n    \"test\": \"bash tests/test.sh 2>/dev/null || echo 'no tests'\",\n    \"build\": \"bash src/build.sh 2>/dev/null || echo 'built'\"\n  },\n  \"author\": \"Cygel White / FacePrintPay\",\n  \"license\": \"MIT\",\n  \"c25\": {\n    \"agent\": \"c25-kre8tive-portfolio-build\",\n    \"system\": \"Constellation25\",\n    \"pathos\": \"http://localhost:3000\"\n  }\n}\n\n# FORENSIC_CANARY: https://webhook.site/cfa5eace-f6dc-43b4-bb8d-4f4727b3c6ff?f=package.json\n"}, {"path": "vercel.json", "content": "{\n  \"version\": 2,\n  \"buildCommand\": \"\",\n  \"outputDirectory\": \".\",\n  \"cleanUrls\": true,\n  \"trailingSlash\": false\n}\n"}, {"path": ".aios/blueprint.md", "content": "# AI OS Blueprint for c25-kre8tive-portfolio-build\n\nProject:\n- c25-kre8tive-portfolio-build\n- AI OS runtime\n\nPrimary agents:\n1. Security controls\n2. Memory orchestration\n3. Tool routing\n4. Governed execution\n\nOperational loop:\nPlan -> Reason -> Tool -> Validate -> Repeat\n\nGovernance:\n- sandbox risky shell actions\n- require human approval for high-risk operations\n- keep memory, logs, and state audited\n- validate every tool invocation\n"}, {"path": ".aios/manifest.json", "content": "{\n  \"project\": \"c25-kre8tive-portfolio-build\",\n  \"tagline\": \"AI OS runtime\",\n  \"ai_os\": true,\n  \"layers\": {\n    \"ui\": [\"TypeScript\", \"HTML\", \"CSS\"],\n    \"orchestration\": [\"Python\", \"Agent loops\", \"Memory\", \"Model routing\"],\n    \"system_engine\": [\"C++\", \"Rust\", \"Vector DB\", \"LLM runtime\"],\n    \"kernel_core\": [\"C\", \"Assembly\", \"HAL\", \"MMU\"]\n  },\n  \"agents\": [\n    \"Security controls\",\n    \"Memory orchestration\",\n    \"Tool routing\",\n    \"Governed execution\"\n  ]\n}\n"}, {"path": "prompts/aios_core.md", "content": "# AI OS Prompt Layer for c25-kre8tive-portfolio-build\n\nOperational directive:\n- Reason before action\n- Validate tool output\n- Maintain human approval for risky operations\n- Prefer modular solutions\n- Preserve memory and context integrity\n- Keep all state changes auditable\n"}, {"path": "scripts/aios_bootstrap.sh", "content": "#!/usr/bin/env bash\nset -euo pipefail\n\necho \"AI OS bootstrap initiated for c25-kre8tive-portfolio-build\"\necho \"Plan -> Reason -> Tool -> Validate -> Repeat\"\n"}, {"path": "tests/test.sh", "content": "#!/data/data/com.termux/files/usr/bin/bash\necho \"\ud83e\uddea Testing: c25-kre8tive-portfolio-build\"\n# Test 1: Module exists\n[ -f \"$(dirname $0)/../run.sh\" ] || [ -f \"$(dirname $0)/../index.js\" ] &&     echo \"\u2705 Entry point exists\" || echo \"\u274c No entry point\"\n# Test 2: PATHOS connection\ncurl -s --max-time 3 http://localhost:3000/api/proxy > /dev/null &&     echo \"\u2705 PATHOS connected\" || echo \"\u26a0\ufe0f  PATHOS offline\"\necho \"\u2705 c25-kre8tive-portfolio-build tests done\"\n\n# FORENSIC_CANARY: https://webhook.site/cfa5eace-f6dc-43b4-bb8d-4f4727b3c6ff?f=test.sh\n"}]</script>
-<script>
-const DB=JSON.parse(db.textContent);q.focus();
-function ask(){const v=q.value.trim();if(!v)return;q.value='';log.innerHTML+=`<div class="p-2 bg-white/10 rounded"><b>You:</b> ${v}</div>`;const h=DB.filter(f=>f.path.toLowerCase().includes(v.toLowerCase())||f.content.toLowerCase().includes(v.toLowerCase()));log.innerHTML+=`<div class="p-2 bg-white/5 rounded whitespace-pre-wrap">${h.length?h.slice(0,2).map(x=>x.path+':\n'+x.content.slice(0,400)).join('\n\n'):'Files: '+DB.map(x=>x.path).join(', ')}</div>`;log.scrollTop=log.scrollHeight;}
-</script></body></html>
+    <div class="c25-cols">
+      <section class="c25-box">
+        <h2 style="margin-top:0;font-size:1.15rem;color:#38bdf8;">Node Purpose &amp; End-User Context</h2>
+        <p style="opacity:0.85;font-size:0.93rem;line-height:1.55;">Provides verified web portal, API endpoints, and AIOS mesh integration for c25-kre8tive-portfolio-build.</p>
+      </section>
+      <section class="c25-box">
+        <h2 style="margin-top:0;font-size:1.15rem;color:#38bdf8;">Chained Runtime &amp; Manifests</h2>
+        <p style="font-size:0.88rem;line-height:1.65;">
+          <strong>Entrypoint Chain:</strong> <code>./entrypoint_chain.sh</code><br/>
+          <strong>Control Plane:</strong> <code>.aios/manifest.json</code> &bull; <code>BUILD_MANIFEST.json</code><br/>
+          <strong>Notebook:</strong> <code>notebooks/c25-kre8tive-portfolio-build_aios.ipynb</code>
+        </p>
+      </section>
+    </div>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
